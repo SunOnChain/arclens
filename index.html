@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ArcLens — Photo Licensing on Arc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="15" fill="url(#hg)"/>
+        <path d="M8 15 Q15 6 22 15 Q15 24 8 15Z" fill="white" opacity=".92"/>
+        <defs><linearGradient id="hg" x1="0" y1="0" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6C63FF"/><stop offset="100%" stop-color="#A78BFA"/></linearGradient></defs>
+      </svg>
+    </div>
+    <div class="logo-text"><span class="logo-arc">ARC</span><span class="logo-lens">LENS</span></div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search photos, creators, tags…" class="search-input">
+    <button class="search-btn" onclick="doSearch()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+  </div>
+
+  <button class="wallet-btn" onclick="openWalletPanel()">
+    <span class="wallet-dot"></span>
+    <span>Wallet</span>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+  </button>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- SORT BAR -->
+  <div class="sort-bar" onclick="toggleSort()">
+    <button class="sort-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+      <span id="sortLabel">Newest First</span>
+    </button>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:var(--text3);flex-shrink:0"><path d="M7 10l5 5 5-5z"/></svg>
+    <div class="sort-dropdown" id="sortDrop" onclick="event.stopPropagation()">
+      <div class="sort-option" onclick="setSort('Newest First')">Newest First</div>
+      <div class="sort-option" onclick="setSort('Oldest First')">Oldest First</div>
+      <div class="sort-option" onclick="setSort('Most Popular')">Most Popular</div>
+      <div class="sort-option" onclick="setSort('Price: Low → High')">Price: Low → High</div>
+      <div class="sort-option" onclick="setSort('Price: High → Low')">Price: High → Low</div>
+      <div class="sort-option" onclick="setSort('Most Sold')">Most Sold</div>
+    </div>
+  </div>
+
+  <!-- FILTER CHIPS -->
+  <div class="filter-chips">
+    <div class="chip active" onclick="setChip(this)">All</div>
+    <div class="chip" onclick="setChip(this)">Nature</div>
+    <div class="chip" onclick="setChip(this)">Travel</div>
+    <div class="chip" onclick="setChip(this)">Portrait</div>
+    <div class="chip" onclick="setChip(this)">Street</div>
+    <div class="chip" onclick="setChip(this)">Architecture</div>
+    <div class="chip" onclick="setChip(this)">Wildlife</div>
+    <div class="chip" onclick="setChip(this)">Drone</div>
+    <div class="chip" onclick="setChip(this)">Abstract</div>
+    <div class="chip chip-premium" onclick="setChip(this)">⭐ Premium</div>
+  </div>
+
+  <!-- PHOTO GRID -->
+  <div class="photo-grid" id="photoGrid"></div>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+    <button class="page-btn" onclick="changePage(-1)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="page-num active" onclick="goPage(1)">1</button>
+    <button class="page-num" onclick="goPage(2)">2</button>
+    <button class="page-num" onclick="goPage(3)">3</button>
+    <button class="page-btn" onclick="changePage(1)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="setNav(this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Gallery</span>
+  </div>
+  <div class="nav-item" onclick="setNav(this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <span>Explore</span>
+  </div>
+  <div class="nav-item" onclick="openUpload()">
+    <div class="upload-fab">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <span>Upload</span>
+  </div>
+  <div class="nav-item" onclick="setNav(this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    <span>History</span>
+  </div>
+  <div class="nav-item" onclick="setNav(this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+    <span>Profile</span>
+  </div>
+</nav>
+
+<!-- PHOTO DETAIL MODAL -->
+<div class="modal-overlay" id="photoModal" onclick="closePhotoModal(event)">
+  <div class="modal-sheet">
+    <div class="drag-handle"></div>
+    <div class="modal-img-wrap">
+      <div id="modalImg"></div>
+      <button class="img-close" onclick="_closePhoto()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div id="modalImgBadge" class="img-badge"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-top-row">
+        <div>
+          <h2 class="modal-title" id="mTitle"></h2>
+          <div class="modal-creator-line" id="mCreator"></div>
+        </div>
+        <button class="modal-like" onclick="showToast('❤️ Added to favorites')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc" id="mDesc"></p>
+      <div class="meta-row">
+        <div class="meta-pill"><span class="meta-k">Camera</span><span class="meta-v" id="mCam"></span></div>
+        <div class="meta-pill"><span class="meta-k">Resolution</span><span class="meta-v" id="mRes"></span></div>
+        <div class="meta-pill"><span class="meta-k">Views</span><span class="meta-v" id="mViews"></span></div>
+        <div class="meta-pill"><span class="meta-k">Likes</span><span class="meta-v" id="mLikes"></span></div>
+      </div>
+      <div class="lic-label">Select License</div>
+      <div class="lic-grid">
+        <div class="lic-card sel" onclick="selectLic(this,'personal')">
+          <div class="lic-emoji">🧑</div>
+          <div class="lic-name">Personal</div>
+          <div class="lic-price-tag" id="lp1">5 USDC</div>
+        </div>
+        <div class="lic-card" onclick="selectLic(this,'commercial')">
+          <div class="lic-emoji">🏢</div>
+          <div class="lic-name">Commercial</div>
+          <div class="lic-price-tag" id="lp2">15 USDC</div>
+        </div>
+        <div class="lic-card excl" onclick="selectLic(this,'exclusive')">
+          <div class="lic-emoji">⭐</div>
+          <div class="lic-name">Exclusive</div>
+          <div class="lic-price-tag" id="lp3">80 USDC</div>
+        </div>
+      </div>
+      <div class="buy-row">
+        <div class="buy-total">
+          <div class="buy-lbl">Total</div>
+          <div class="buy-price" id="buyPrice">5 USDC</div>
+        </div>
+        <button class="buy-btn" onclick="handleBuy()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+          Buy with USDC
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal" onclick="closeUploadModal(event)">
+  <div class="modal-sheet">
+    <div class="drag-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Upload Photo</h2>
+      <button class="sheet-close" onclick="_closeUpload()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="padding:14px 16px 28px">
+      <div class="dropzone" onclick="showToast('📁 File picker opens here')">
+        <div class="dz-icon">📷</div>
+        <div class="dz-text">Tap to choose your photo</div>
+        <div class="dz-hint">JPG · PNG · WEBP · Max 50MB</div>
+      </div>
+      <div class="form-field">
+        <label class="f-label">Title</label>
+        <input class="f-input" type="text" placeholder="Give your photo a name">
+      </div>
+      <div class="form-2col">
+        <div class="form-field">
+          <label class="f-label">Category</label>
+          <select class="f-select"><option>Nature</option><option>Travel</option><option>Portrait</option><option>Street</option><option>Architecture</option><option>Wildlife</option><option>Food</option><option>Drone</option><option>Abstract</option></select>
+        </div>
+        <div class="form-field">
+          <label class="f-label">License</label>
+          <select class="f-select"><option>Personal</option><option>Commercial</option><option>Exclusive</option><option>All Types</option></select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="f-label">Price (USDC)</label>
+        <input class="f-input" type="number" placeholder="5.00" min="0.01" step="0.01">
+      </div>
+      <div class="form-field">
+        <label class="f-label">Description</label>
+        <textarea class="f-input f-textarea" placeholder="The story behind this photo…"></textarea>
+      </div>
+      <div class="prog-wrap" id="progWrap" style="display:none">
+        <div class="prog-lbl" id="progLbl">Compressing image…</div>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+      <button class="publish-btn" onclick="simulateUpload()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        Publish to ArcLens
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WALLET MODAL -->
+<div class="modal-overlay" id="walletModal" onclick="closeWalletModal(event)">
+  <div class="modal-sheet">
+    <div class="drag-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">My Wallet</h2>
+      <button class="sheet-close" onclick="_closeWallet()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="wallet-body">
+      <div class="wallet-card">
+        <div class="wc-lbl">USDC Balance</div>
+        <div class="wc-amt">284.50</div>
+        <div class="wc-sub">Arc Testnet · 0x3f8a…2c4e</div>
+        <div class="wc-stats">
+          <div class="wc-stat"><div class="wc-num">$342</div><div class="wc-slbl">Earned</div></div>
+          <div class="wc-div"></div>
+          <div class="wc-stat"><div class="wc-num">23</div><div class="wc-slbl">Sold</div></div>
+          <div class="wc-div"></div>
+          <div class="wc-stat"><div class="wc-num">0.142</div><div class="wc-slbl">ETH Gas</div></div>
+        </div>
+      </div>
+      <div class="wact-grid">
+        <button class="wact-btn p" onclick="showToast('💳 Deposit coming soon')">⬇️ Deposit</button>
+        <button class="wact-btn" onclick="showToast('💸 Withdraw coming soon')">⬆️ Withdraw</button>
+        <button class="wact-btn" onclick="showToast('📋 Address copied!')">📋 Receive</button>
+        <button class="wact-btn" onclick="showToast('🔗 Opening explorer…')">🔗 Explorer</button>
+      </div>
+      <div class="tx-title">Recent Transactions</div>
+      <div id="txList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
